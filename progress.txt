@@ -1,0 +1,64 @@
+LOG PROYEK: ZAYN PS (Laravel 11 + Filament 3)
+==============================================
+
+1. SETUP AWAL
+   - Framework: Laravel 12.x
+   - Admin Panel: Filament 3.3
+   - Database: SQLite
+   - PHP: ^8.2
+
+2. MODELS (6 file)
+   - User: name, email, password (default Laravel)
+   - Tv: name, status (available/occupied/maintenance) — relasi: rentals(), activeRental()
+   - Product: name, category (makanan/minuman), price, stock — relasi: rentalItems()
+   - Customer: name, phone — relasi: rentals()
+   - Rental: tv_id, customer_id, start_time, end_time, duration_hours, total_price, paid_amount, payment_status, payment_method, status, notes — relasi: tv(), customer(), items() — method: calculatePrice(), getRemainingSecondsAttribute(), getIsTimeUpAttribute()
+   - RentalItem: rental_id, product_id, quantity, price — relasi: rental(), product()
+
+3. MIGRATIONS (5 tabel kustom)
+   - tvs: id, name(50), enum status, timestamps
+   - products: id, name(100), category(50), price, stock, timestamps
+   - customers: id, name(100), phone(20), timestamps
+   - rentals: id, tv_id FK, customer_id FK, start_time, end_time, duration_hours, total_price, paid_amount, enum payment_status, enum payment_method nullable, enum status, notes nullable, timestamps
+   - rental_items: id, rental_id FK, product_id FK, quantity, price, timestamps
+
+4. FILAMENT ADMIN PANEL
+   a. Panel Provider (AdminPanelProvider.php)
+      - Panel ID: admin, path: /admin
+      - Brand: ZAYN PS
+      - Warna primary: Amber
+      - Login: enabled
+
+   b. Custom Dashboard (Dashboard.php)
+      - Sewa Baru: pilih TV, input pelanggan, pilih durasi, hitung harga otomatis
+      - Monitoring TV: grid TV dengan status (available/LIVE), countdown real-time (JS), status pembayaran
+      - Tambah Waktu (modal): tambah jam sewa Rp 7.500/jam
+      - Pembayaran (modal): input jumlah + metode (Tunai/QRIS)
+      - Pesanan Snack (modal): tambah makanan/minuman ke sewa
+      - Selesaikan Sewa: ubah status jadi completed, TV kembali available
+      - Auto-refresh setiap 10 detik
+
+   c. Filament Resources (4 resource)
+      - TvResource: CRUD TV, badge status
+      - ProductResource: CRUD produk makanan/minuman, harga Rupiah
+      - CustomerResource: CRUD pelanggan, tampilkan total sewa
+      - RentalResource: CRUD sewa, filter status/payment, tombol Bayar inline, badge status
+
+5. TAMPILAN (VIEWS)
+   - resources/views/filament/pages/dashboard.blade.php — Dashboard monitoring + 3 modal (Tambah Waktu, Pembayaran, Snack) + daftar harga
+   - resources/views/welcome.blade.php — Halaman welcome default Laravel
+
+6. ROUTES
+   - routes/web.php: GET / → welcome page
+   - Filament otomatis: GET /admin → dashboard (login required) email : admin@zaynps.com password : admin123
+
+7. STRUKTUR HARGA SEWA
+   1 jam  = Rp 8.000
+   2 jam  = Rp 15.000
+   3 jam  = Rp 23.000
+   4 jam  = Rp 30.000
+   5 jam  = Rp 37.000 (Bonus 1 jam)
+   6 jam  = Rp 45.000 (Bonus 1 jam)
+   > 6 jam = Rp 45.000 + (n-6) x Rp 7.500
+
+Total file source code (non-vendor): ~60 file PHP, Blade, CSS, JS, konfigurasi.
